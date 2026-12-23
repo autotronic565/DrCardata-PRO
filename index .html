@@ -1292,6 +1292,70 @@
                         
                         <div class="content-box" style="margin-bottom: 20px;">
                             <h3 style="margin-top:0; color:#fff; font-size:1.2rem; border-bottom:1px solid var(--border-color); padding-bottom:10px; margin-bottom:15px;">
+                                <i class="fas fa-sync-alt" style="color:var(--primary-red); margin-right:8px;"></i> Pusat Sinkronisasi Terpadu (Firebase • Sheets • Google Drive)
+                            </h3>
+                            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom: 15px; line-height:1.5;">
+                                Kelola sinkronisasi 3 arah antara <b>Firebase Cloud</b>, <b>Google Sheets</b>, dan <b>Folder Google Drive</b> secara otomatis.
+                            </p>
+
+                            <!-- Status 3 Koneksi -->
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:18px;">
+                                <div style="background:rgba(0,0,0,0.5); border:1px solid var(--border-color); border-radius:8px; padding:12px;">
+                                    <div style="font-size:0.75rem; color:#888; font-weight:bold; letter-spacing:1px;"><i class="fas fa-fire" style="color:#f59e0b;"></i> FIREBASE CLOUD</div>
+                                    <div id="syncStatusFirebase" style="font-size:0.9rem; font-weight:800; color:#10b981; margin-top:4px;">● READY</div>
+                                </div>
+                                <div style="background:rgba(0,0,0,0.5); border:1px solid var(--border-color); border-radius:8px; padding:12px;">
+                                    <div style="font-size:0.75rem; color:#888; font-weight:bold; letter-spacing:1px;"><i class="fas fa-table" style="color:#10b981;"></i> GOOGLE SHEETS</div>
+                                    <div id="syncStatusSheets" style="font-size:0.9rem; font-weight:800; color:#3b82f6; margin-top:4px;">● CONNECTED</div>
+                                </div>
+                                <div style="background:rgba(0,0,0,0.5); border:1px solid var(--border-color); border-radius:8px; padding:12px;">
+                                    <div style="font-size:0.75rem; color:#888; font-weight:bold; letter-spacing:1px;"><i class="fab fa-google-drive" style="color:#38bdf8;"></i> GOOGLE DRIVE</div>
+                                    <div id="syncStatusDrive" style="font-size:0.9rem; font-weight:800; color:#aaa; margin-top:4px;">● STANDBY</div>
+                                </div>
+                            </div>
+
+                            <!-- Input Folder Google Drive -->
+                            <div class="form-grid full" style="background:rgba(56,189,248,0.06); padding:15px; border-radius:8px; border-left:4px solid #38bdf8; margin-bottom:15px;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label style="color:#fff;"><i class="fab fa-google-drive" style="color:#38bdf8; margin-right:6px;"></i> URL / ID Folder Google Drive Induk (Utama)</label>
+                                    <input type="text" id="formHeaderDriveFolder" class="form-control" style="font-family:monospace; font-size:0.9rem;" placeholder="https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz...">
+                                    <small style="color:var(--text-muted); margin-top:6px;">Seluruh subfolder & file (PDF, Gambar, Video) di dalam folder ini akan dipindai otomatis menjadi menu aplikasi.</small>
+                                </div>
+                            </div>
+
+                            <!-- Multi-Folder Google Drive List -->
+                            <div class="form-grid full" style="background:rgba(16,185,129,0.05); padding:15px; border-radius:8px; border-left:4px solid #10b981; margin-bottom:15px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                                    <label style="color:#fff; margin:0; font-weight:bold;"><i class="fas fa-layer-group" style="color:#10b981; margin-right:6px;"></i> Koneksi Multi-Folder Google Drive Tambahan</label>
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-primary" style="background:#10b981; padding:6px 12px; font-size:0.85rem;" onclick="addExtraDriveFolder()"><i class="fas fa-plus"></i> Tambah Folder Drive</button>
+                                        <button type="button" class="btn-primary" style="background:#0284c7; padding:6px 12px; font-size:0.85rem;" onclick="syncAllDriveFolders()"><i class="fas fa-sync-alt"></i> Sync Semua Folder</button>
+                                    </div>
+                                </div>
+                                <div id="extraDriveFoldersList" style="display:flex; flex-direction:column; gap:8px;">
+                                    <!-- Diisi otomatis oleh JavaScript -->
+                                </div>
+                                <small style="color:var(--text-muted); margin-top:6px;">Anda dapat menambahkan banyak ID/URL folder Google Drive berbeda dan menyinkronkannya sekaligus.</small>
+                            </div>
+
+                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                <button type="button" class="btn-primary" style="background:#0284c7; flex:1; min-width:200px;" onclick="syncFromGoogleDrive('merge')">
+                                    <i class="fab fa-google-drive"></i> SYNC FOLDER DRIVE (MERGE)
+                                </button>
+                                <button type="button" class="btn-primary" style="background:#7c3aed; flex:1; min-width:200px;" onclick="exportStructureToGoogleDrive()">
+                                    <i class="fas fa-folder-plus"></i> BUAT FOLDER OTOMATIS DI DRIVE
+                                </button>
+                                <button type="button" class="btn-primary" style="background:#10b981; flex:1; min-width:200px;" onclick="runFullTripleSync()">
+                                    <i class="fas fa-sync"></i> FULL SYNC (FIREBASE ↔ SHEETS)
+                                </button>
+                                <button type="button" class="btn-primary" style="background:rgba(255,255,255,0.08); flex:1; min-width:160px;" onclick="checkFullSyncHealth()">
+                                    <i class="fas fa-heartbeat"></i> CEK STATUS SYNC
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="content-box" style="margin-bottom: 20px;">
+                            <h3 style="margin-top:0; color:#fff; font-size:1.2rem; border-bottom:1px solid var(--border-color); padding-bottom:10px; margin-bottom:15px;">
                                 <i class="fas fa-database" style="color:#10b981; margin-right:8px;"></i> Backup & Restore Database (Excel)
                             </h3>
                             <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom: 15px; line-height:1.5;">
@@ -1936,10 +2000,12 @@ async function apiRequest(action, payload) {
     if (IS_PREVIEW) return { success: false, message: "Preview mode disabled."};
     const activeGasUrl = window.GAS_URL || localStorage.getItem('drcardata_gas_url') || DEFAULT_GAS_URL;
     if (!activeGasUrl || activeGasUrl.includes("URL_DEPLOY") || activeGasUrl === "") return { success: false, message: "URL Database GAS belum dipasang pada script!" };
+    // Perpanjang timeout khusus untuk pemindaian & ekspor banyak folder Google Drive
+    const reqTimeout = ['sync_gdrive_folder', 'sync_multiple_gdrive_folders', 'export_apps_to_gdrive'].includes(action) ? 60000 : 15000;
     try {
         const response = await fetchWithTimeout(activeGasUrl, {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: action, data: payload }), redirect: 'follow', timeout: 15000 
+            body: JSON.stringify({ action: action, data: payload }), redirect: 'follow', timeout: reqTimeout
         });
         const responseText = await response.text();
         try { return JSON.parse(responseText); } catch (jsonErr) { return { success: false, message: "Akses Ditolak Server Google." }; }
@@ -2880,6 +2946,9 @@ window.openAdminPanel = function() {
     document.getElementById('dashboardScreen').style.display = 'none';
     document.getElementById('adminScreen').style.display = 'flex';
     document.getElementById('formHeaderGasUrl').value = headerConfig.gasUrl || window.GAS_URL || DEFAULT_GAS_URL;
+    const driveInput = document.getElementById('formHeaderDriveFolder');
+    if (driveInput) driveInput.value = headerConfig.driveFolderUrl || localStorage.getItem('drcardata_drive_folder') || '';
+    if (typeof window.renderExtraDriveFolders === 'function') window.renderExtraDriveFolders();
     document.getElementById('formHeaderLogo').value = headerConfig.logoText || "Dr.Mesin";
     document.getElementById('formHeaderSub1').value = headerConfig.deviceModel || "DR CAR DATA";
     document.getElementById('formHeaderSub2').value = headerConfig.hwFirmware || "REPAIR, MAINTENANCE, and MODIFICATION";
@@ -2934,6 +3003,11 @@ window.saveHeaderConfig = function() {
         headerConfig.gasUrl = newGasUrl;
         window.GAS_URL = newGasUrl;
         localStorage.setItem('drcardata_gas_url', newGasUrl);
+    }
+    const driveInput = document.getElementById('formHeaderDriveFolder');
+    if (driveInput) {
+        headerConfig.driveFolderUrl = driveInput.value.trim();
+        localStorage.setItem('drcardata_drive_folder', headerConfig.driveFolderUrl);
     }
     headerConfig.logoText = document.getElementById('formHeaderLogo').value.trim();
     headerConfig.deviceModel = document.getElementById('formHeaderSub1').value.trim();
@@ -3466,6 +3540,280 @@ window.importFromExcel = function(e) {
         });
     }; reader.readAsArrayBuffer(file);
 }
+
+// ==========================================
+// UNIFIED SYNC ENGINE (FIREBASE • SHEETS • DRIVE)
+// ==========================================
+window.runFullTripleSync = async function() {
+    if (!navigator.onLine) return appAlert("Tidak ada koneksi internet!", "Offline", "error");
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    const fbEl = document.getElementById('syncStatusFirebase');
+    const shEl = document.getElementById('syncStatusSheets');
+    try {
+        // 1. Dorong data ke Google Sheets
+        const [resUsers, resApps, resConfig] = await Promise.all([
+            apiRequest('sync_users', usersData),
+            apiRequest('sync_apps', appsData),
+            apiRequest('sync_config', headerConfig)
+        ]);
+        const sheetsOk = resUsers.success && resApps.success && resConfig.success;
+        if (shEl) {
+            shEl.innerText = sheetsOk ? "● SYNCED" : "● ERROR";
+            shEl.style.color = sheetsOk ? "#10b981" : "#ef4444";
+        }
+
+        // 2. Dorong data ke Firebase Cloud
+        let fbOk = false;
+        if (typeof window.firebaseSyncData === 'function') {
+            const [f1, f2, f3, f4] = await Promise.all([
+                window.firebaseSyncData('users', usersData),
+                window.firebaseSyncData('apps', appsData),
+                window.firebaseSyncData('config', headerConfig),
+                window.firebaseSyncData('billing', window.billingConfig)
+            ]);
+            fbOk = f1 && f2 && f3 && f4;
+        }
+        if (fbEl) {
+            fbEl.innerText = fbOk ? "● SYNCED" : "● CHECK RULES";
+            fbEl.style.color = fbOk ? "#10b981" : "#f59e0b";
+        }
+
+        document.getElementById('loadingOverlay').style.display = 'none';
+        appAlert(`Sinkronisasi Selesai!\n\n• Google Sheets: ${sheetsOk ? 'BERHASIL' : 'GAGAL'}\n• Firebase Cloud: ${fbOk ? 'BERHASIL' : 'PERIKSA RULES'}`, "Full Sync Status", sheetsOk ? "success" : "warning");
+    } catch (err) {
+        document.getElementById('loadingOverlay').style.display = 'none';
+        appAlert("Terjadi kesalahan saat sinkronisasi: " + err.message, "Sync Error", "error");
+    }
+};
+
+window.syncFromGoogleDrive = async function(mode = 'merge') {
+    const driveInput = document.getElementById('formHeaderDriveFolder');
+    const folderUrl = driveInput ? driveInput.value.trim() : '';
+    if (!folderUrl) return appAlert("Silakan masukkan URL atau ID Folder Google Drive terlebih dahulu!", "Folder Kosong", "warning");
+
+    headerConfig.driveFolderUrl = folderUrl;
+    localStorage.setItem('drcardata_drive_folder', folderUrl);
+
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    const res = await apiRequest('sync_gdrive_folder', { folderUrl: folderUrl, mode: mode, parentId: null });
+    document.getElementById('loadingOverlay').style.display = 'none';
+
+    const drEl = document.getElementById('syncStatusDrive');
+    if (res.success && Array.isArray(res.apps)) {
+        appsData = res.apps;
+        updateAppDictionary();
+        renderDynamicApps();
+        renderAdminAppTable();
+        if (typeof window.firebaseSyncData === 'function') {
+            await window.firebaseSyncData('apps', appsData);
+            await window.firebaseSyncData('config', headerConfig);
+        }
+        if (drEl) {
+            drEl.innerText = `● ${res.scannedCount} ITEM`;
+            drEl.style.color = "#10b981";
+        }
+        appAlert(res.message + "\n\nSeluruh data telah otomatis disinkronkan ke Google Sheets & Firebase Cloud.", "Google Drive Sync Sukses", "success");
+    } else {
+        if (drEl) {
+            drEl.innerText = "● ERROR";
+            drEl.style.color = "#ef4444";
+        }
+        appAlert(res.message || "Gagal menyinkronkan folder Google Drive.", "Drive Sync Error", "error");
+    }
+};
+
+window.exportStructureToGoogleDrive = async function() {
+    if (!appsData || appsData.length === 0) {
+        return appAlert("Data modul aplikasi masih kosong.", "Info", "warning");
+    }
+    const driveInput = document.getElementById('formHeaderDriveFolder');
+    const folderUrl = driveInput ? driveInput.value.trim() : '';
+
+    appConfirm(
+        "Sistem akan membuat struktur folder otomatis di Google Drive sama persis dengan menu aplikasi beserta seluruh link, PDF, video, gambar, dan HTML.\n\nLanjutkan?",
+        async function(yes) {
+            if (!yes) return;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            const res = await apiRequest('export_apps_to_gdrive', {
+                folderUrl: folderUrl,
+                apps: appsData
+            });
+            document.getElementById('loadingOverlay').style.display = 'none';
+
+            if (res.success) {
+                if (res.folderUrl && driveInput && !driveInput.value.trim()) {
+                    driveInput.value = res.folderUrl;
+                    headerConfig.driveFolderUrl = res.folderUrl;
+                    localStorage.setItem('drcardata_drive_folder', res.folderUrl);
+                }
+                const drEl = document.getElementById('syncStatusDrive');
+                if (drEl) {
+                    drEl.innerText = `● ${res.foldersCount} FOLDER`;
+                    drEl.style.color = "#10b981";
+                }
+                appAlert(
+                    res.message + "\n\nFolder Induk: " + res.folderName + "\nLink: " + res.folderUrl,
+                    "Export ke Google Drive Sukses",
+                    "success"
+                );
+            } else {
+                appAlert(res.message || "Gagal membuat folder otomatis di Google Drive.", "Error", "error");
+            }
+        }
+    );
+};
+
+window.checkFullSyncHealth = async function() {
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    const res = await apiRequest('full_sync_status', {});
+    document.getElementById('loadingOverlay').style.display = 'none';
+    if (res.success) {
+        const fbStatus = (window.firebaseChat && window.firebaseChat.initialized) ? "TERHUBUNG" : "OFFLINE / BELUM INIT";
+        appAlert(
+            `Laporan Kesehatan Sinkronisasi:\n\n` +
+            `• Firebase Cloud: ${fbStatus}\n` +
+            `• Google Sheets: ${res.spreadsheetName}\n` +
+            `  - Total Users: ${res.usersCount}\n` +
+            `  - Total Modul: ${res.appsCount}\n` +
+            `  - Node dari Drive: ${res.driveNodesCount}\n` +
+            `• Waktu Server: ${res.timestamp}`,
+            "Sync Health Check",
+            "info"
+        );
+    } else {
+        appAlert("Gagal memeriksa status server: " + res.message, "Error", "error");
+    }
+};
+
+// ==========================================
+// MULTI-FOLDER GOOGLE DRIVE MANAGER
+// ==========================================
+function getExtraDriveFolders() {
+    try {
+        if (headerConfig.extraDriveFolders) {
+            const parsed = typeof headerConfig.extraDriveFolders === 'string'
+                ? JSON.parse(headerConfig.extraDriveFolders)
+                : headerConfig.extraDriveFolders;
+            if (Array.isArray(parsed)) return parsed;
+        }
+        const stored = localStorage.getItem('drcardata_extra_drive_folders');
+        if (stored) {
+            const parsedLocal = JSON.parse(stored);
+            if (Array.isArray(parsedLocal)) return parsedLocal;
+        }
+    } catch (e) {}
+    return [];
+}
+
+function saveExtraDriveFolders(list) {
+    const jsonStr = JSON.stringify(list);
+    headerConfig.extraDriveFolders = jsonStr;
+    localStorage.setItem('drcardata_extra_drive_folders', jsonStr);
+    apiRequest('save_drive_settings', {
+        driveFolderUrl: headerConfig.driveFolderUrl || '',
+        extraDriveFolders: jsonStr
+    }).catch(e => console.error(e));
+    if (typeof window.firebaseSyncData === 'function') window.firebaseSyncData('config', headerConfig);
+}
+
+window.renderExtraDriveFolders = function() {
+    const container = document.getElementById('extraDriveFoldersList');
+    if (!container) return;
+    const list = getExtraDriveFolders();
+    if (list.length === 0) {
+        container.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem; padding:10px; background:rgba(0,0,0,0.35); border-radius:6px; text-align:center;">Belum ada folder Google Drive tambahan. Klik <b>+ Tambah Folder Drive</b> untuk menghubungkan Drive lain.</div>`;
+        return;
+    }
+    container.innerHTML = list.map((item, idx) => `
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:rgba(0,0,0,0.45); padding:10px; border-radius:6px; border:1px solid var(--border-color);">
+            <input type="text" class="form-control" style="flex:1; min-width:140px; padding:8px 10px; font-size:0.85rem;" placeholder="Nama / Label Drive" value="${(item.name || '').replace(/"/g, '&quot;')}" onchange="updateExtraDriveFolder(${idx}, 'name', this.value)">
+            <input type="text" class="form-control" style="flex:2; min-width:220px; padding:8px 10px; font-size:0.85rem; font-family:monospace;" placeholder="URL / ID Folder Google Drive" value="${(item.url || '').replace(/"/g, '&quot;')}" onchange="updateExtraDriveFolder(${idx}, 'url', this.value)">
+            <button type="button" class="action-btn" style="background:#0284c7; padding:8px 10px;" title="Sync Folder Ini" onclick="syncSingleExtraDriveFolder(${idx})"><i class="fas fa-sync-alt"></i></button>
+            <button type="button" class="action-btn btn-delete" style="padding:8px 10px;" title="Hapus Folder" onclick="removeExtraDriveFolder(${idx})"><i class="fas fa-trash"></i></button>
+        </div>
+    `).join('');
+};
+
+window.addExtraDriveFolder = function() {
+    const list = getExtraDriveFolders();
+    list.push({ name: 'Drive Tambahan ' + (list.length + 1), url: '', parentId: null });
+    saveExtraDriveFolders(list);
+    window.renderExtraDriveFolders();
+};
+
+window.updateExtraDriveFolder = function(index, field, value) {
+    const list = getExtraDriveFolders();
+    if (!list[index]) return;
+    list[index][field] = value.trim();
+    saveExtraDriveFolders(list);
+};
+
+window.removeExtraDriveFolder = function(index) {
+    const list = getExtraDriveFolders();
+    if (!list[index]) return;
+    appConfirm("Hapus koneksi folder Drive '" + (list[index].name || 'Folder') + "' dari daftar?", function(yes) {
+        if (yes) {
+            list.splice(index, 1);
+            saveExtraDriveFolders(list);
+            window.renderExtraDriveFolders();
+        }
+    });
+};
+
+window.syncSingleExtraDriveFolder = async function(index) {
+    const list = getExtraDriveFolders();
+    const item = list[index];
+    if (!item || !item.url) return appAlert("Isi URL / ID Folder Google Drive terlebih dahulu!", "Kosong", "warning");
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    const res = await apiRequest('sync_gdrive_folder', { folderUrl: item.url, mode: 'merge', parentId: item.parentId || null });
+    document.getElementById('loadingOverlay').style.display = 'none';
+    if (res.success && Array.isArray(res.apps)) {
+        appsData = res.apps;
+        updateAppDictionary();
+        renderDynamicApps();
+        renderAdminAppTable();
+        if (typeof window.firebaseSyncData === 'function') await window.firebaseSyncData('apps', appsData);
+        appAlert("Folder '" + item.name + "' berhasil disinkronkan!\n" + res.message, "Drive Sync Sukses", "success");
+    } else {
+        appAlert(res.message || "Gagal menyinkronkan folder Drive.", "Error", "error");
+    }
+};
+
+window.syncAllDriveFolders = async function() {
+    const mainUrl = (document.getElementById('formHeaderDriveFolder') ? document.getElementById('formHeaderDriveFolder').value.trim() : '');
+    const extras = getExtraDriveFolders().filter(f => f && f.url);
+    const allFolders = [];
+    if (mainUrl) allFolders.push({ name: 'Drive Induk Utama', url: mainUrl, parentId: null });
+    extras.forEach(e => allFolders.push(e));
+
+    if (allFolders.length === 0) {
+        return appAlert("Belum ada URL / ID Folder Google Drive yang diisi.", "Kosong", "warning");
+    }
+
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    const res = await apiRequest('sync_multiple_gdrive_folders', { folders: allFolders });
+    document.getElementById('loadingOverlay').style.display = 'none';
+
+    const drEl = document.getElementById('syncStatusDrive');
+    if (res.success && Array.isArray(res.apps)) {
+        appsData = res.apps;
+        updateAppDictionary();
+        renderDynamicApps();
+        renderAdminAppTable();
+        if (typeof window.firebaseSyncData === 'function') await window.firebaseSyncData('apps', appsData);
+        if (drEl) {
+            drEl.innerText = `● ${res.successFolders}/${res.totalFolders} DRIVE (${res.scannedCount} ITEM)`;
+            drEl.style.color = "#10b981";
+        }
+        appAlert(res.message, "Multi-Drive Sync Selesai", "success");
+    } else {
+        if (drEl) {
+            drEl.innerText = "● ERROR";
+            drEl.style.color = "#ef4444";
+        }
+        appAlert(res.message || "Gagal menyinkronkan multi-folder Drive.", "Error", "error");
+    }
+};
 </script>
 
 <script defer type="text/javascript">
